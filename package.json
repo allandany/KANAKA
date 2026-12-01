@@ -52,8 +52,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "GANTI-USERNAME-GITHUB",
-        "repo": "kanaka",
+        "owner": "allandany",
+        "repo": "KANAKA",
         "releaseType": "release"
       }
     ]
