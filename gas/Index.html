@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="author" content="Kufū Project">
+  <base target="_top">
+  <?!= include('CSS'); ?>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="brand" data-go="dashboard" title="Kembali ke Dashboard" aria-label="Kembali ke Dashboard">
+        <div class="brand-logo" id="brandLogo">K</div>
+        <div>
+          <h2>KANAKA</h2>
+          <small id="brandSub">Pelaporan KUA</small>
+        </div>
+      </button>
+
+      <div class="office-label">MENU UTAMA</div>
+      <nav class="nav-menu">
+        <button class="nav-link active" data-page="dashboard">
+          <span class="nav-icon">⌂</span> Dashboard
+        </button>
+        <button class="nav-link" data-page="input">
+          <span class="nav-icon">▤</span> Input Data
+        </button>
+        <button class="nav-link" data-page="cerai">
+          <span class="nav-icon">▣</span> Input Cerai
+        </button>
+        <button class="nav-link" data-page="duplikat"><span class="nav-icon">▧</span> Input Duplikat</button>
+        <button class="nav-link" data-page="data-kua"><span class="nav-icon">⚙</span> Data KUA</button>
+        <button class="nav-link" data-page="stok"><span class="nav-icon">▦</span> Stok</button>
+        <button class="nav-link" data-page="ibadah"><span class="nav-icon">☪</span> Rumah Ibadah</button>
+        <button class="nav-link" data-page="wakaf"><span class="nav-icon">◈</span> Wakaf &amp; Bazis</button>
+        <div class="nav-divider"></div>
+        <div class="nav-caption">PELAPORAN</div>
+        <button class="nav-link" data-page="reports">
+          <span class="nav-icon">▥</span> Cetak Laporan
+        </button>
+        <button class="nav-link" data-page="bop"><span class="nav-icon">◉</span> Laporan BOP</button>
+      </nav>
+      <div class="sidebar-credit" title="Aplikasi Kanaka dirancang dan dikembangkan oleh Kufū Project">Dirancang oleh <b>Kufū Project</b></div>
+
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumb">KANAKA <span>/</span> <strong id="breadcrumb">Dashboard</strong></div>
+        <div class="topbar-right">
+          <span class="online-indicator"></span>
+          <span id="liveClock">...</span>
+          <div class="top-avatar">K</div>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <section class="page active" id="page-dashboard">
+          <div class="welcome-row">
+            <div><h1>Selamat datang di KANAKA</h1><p id="dashPeriodLabel" class="dash-period-label"></p></div>
+          </div>
+          <div class="period-bar">
+            <label>Tampilkan<select id="dashType"><option value="all">Semua data</option><option value="bulanan">Bulan tertentu</option><option value="triwulan">Triwulan</option><option value="semester">Semester</option><option value="tahunan">Tahunan</option></select></label>
+            <label id="dashSubWrap" class="hidden"><span>Periode</span><select id="dashSub"></select></label>
+            <label id="dashYearWrap" class="hidden"><span>Tahun</span><select id="dashYear"></select></label>
+          </div>
+
+          <div class="stats-grid marriage-stats-grid">
+            <article class="stat-card blue"><div class="stat-top"><span>Total Manten</span><span class="stat-icon">💍</span></div><strong id="statManten">—</strong><small>Jumlah peristiwa nikah</small></article>
+            <article class="stat-card pink"><div class="stat-top"><span>Luar KUA / Bedol</span><span class="stat-icon">🚐</span></div><strong id="statLuar">—</strong><small>Akad di luar KUA / bedol</small></article>
+            <article class="stat-card green"><div class="stat-top"><span>Di KUA</span><span class="stat-icon">🏛️</span></div><strong id="statKua">—</strong><small>Akad di kantor KUA</small></article>
+            <article class="stat-card s4"><div class="stat-top"><span>Cerai Talak</span><span class="stat-icon">💔</span></div><strong id="statCeraiTalak">—</strong><small>Total catatan cerai talak</small></article>
+            <article class="stat-card s5"><div class="stat-top"><span>Cerai Gugat</span><span class="stat-icon">⚖️</span></div><strong id="statCeraiGugat">—</strong><small>Total catatan cerai gugat</small></article>
+            <article class="stat-card s6"><div class="stat-top"><span>Duplikat</span><span class="stat-icon">📑</span></div><strong id="statDuplikat">—</strong><small id="statDuplikatNote">Permohonan duplikat</small></article>
+            <div class="cat-zone" id="catZone" aria-hidden="true"></div>
+          </div>
+          <section class="panel monthly-summary-panel">
+            <div class="panel-heading"><div><h2>Rekap Nikah dan Cerai per Bulan</h2><p>Ringkasan mengikuti tanggal akad dan tanggal putusan cerai talak pada data yang tersimpan.</p></div><button class="text-button" id="refreshMarriageSummary">↻ Perbarui</button></div>
+            <div id="marriageSummaryTable" class="table-wrap"><div class="loading-line">Memuat rekap bulanan...</div></div>
+          </section>
+
+          <div class="content-grid master-dashboard-grid">
+            <section class="panel master-preview-panel">
+              <div class="panel-heading"><div><h2>Pratinjau MASTER DATA</h2><p>Tinjau data utama yang menjadi dasar laporan.</p></div><button class="text-button" id="refreshMaster">↻ Muat ulang</button></div>
+              <div class="master-tools"><input id="masterSearch" type="search" placeholder="Cari nama, nomor akta, NIK..." aria-label="Cari MASTER DATA"><button type="button" id="masterSearchBtn" class="primary-button">Cari</button><button type="button" id="masterResetBtn" class="secondary-button" style="display:none">Reset</button><span id="masterCount" class="count-pill">Memuat data...</span></div>
+              <div id="masterPreview" class="table-wrap master-table-wrap"><div class="loading-line">Memuat MASTER DATA...</div></div>
+              <div class="table-footer"><small id="masterPageInfo">Pratinjau maksimal 100 baris pertama.</small><button class="secondary-button" data-go="reports">Cetak Laporan →</button></div>
+            </section>
+            <section class="panel cal-panel"><div id="marriageCalendar"><div class="loading-line">Memuat kalender...</div></div><div id="dashboardBreakdown" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-input">
+          <div class="page-title">
+            <span class="eyebrow">PENGELOLAAN DATA</span>
+            <h1>Input Berkas</h1>
+            <p>Pilih semua berkas Excel sekaligus. Jenis berkas dikenali otomatis, boleh beda bulan, dan data lama tetap dipertahankan.</p>
+          </div>
+          <div class="panel import-multi">
+            <h2 class="import-title">Input Berkas SIMKAH &amp; SIMPONI</h2>
+            <div class="import-pickrow"><label class="primary-button multi-pick">＋ Pilih Berkas (banyak)<input type="file" id="multiFiles" accept=".xlsx,.xls,.xlsm,.csv" multiple hidden></label></div>
+            <div class="import-needs"><b>Berkas yang perlu diunggah</b>
+              <ul>
+                <li><b>Laporan Peristiwa</b> <span>dasar semua laporan nikah</span></li>
+                <li><b>Laporan Pendaftaran</b> <span>alamat, wali, penghulu</span></li>
+                <li><b>Laporan Akta</b> <span>NIK, umur, saksi</span></li>
+                <li><b>Laporan SIMPONI</b> <span>setoran PNBP, nikah luar kantor</span></li>
+                <li><b>Laporan Bimbingan</b> <span>bimbingan perkawinan</span></li>
+                <li class="opt"><b>L3</b> <span>opsional, melengkapi No Seri dan Perforasi</span></li>
+              </ul></div>
+            <div class="import-status" id="importStatus"><div class="loading-line">Memeriksa data yang sudah masuk...</div></div>
+            <div id="multiResult"></div>
+          </div>
+          <details class="panel import-single"><summary>Impor satu berkas / mode Ganti (opsional)</summary>
+            <div class="upload-grid" id="uploadGrid"></div>
+          </details>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="page-title"><span class="eyebrow">DOKUMEN DAN PELAPORAN</span><h1>Cetak Laporan</h1><p>Atur periode satu kali, lalu pilih jenis cetak: laporan rekap, buku cerai talak/gugat, atau Model N8.</p></div>
+          <form id="reportWizard" class="panel form-panel report-wizard">
+            <div class="form-section-title">1. Periode laporan (diisi sekali, berlaku untuk semua jenis cetak di bawah)</div>
+            <div class="form-grid">
+              <label>Periode laporan<select id="reportType" required><option value="">Pilih periode</option><option value="bulanan">Bulanan</option><option value="triwulan">Triwulan</option><option value="semester">Semester</option><option value="tahunan">Tahunan</option></select></label>
+              <label>Tahun laporan<select id="reportYear" required></select></label>
+              <label id="reportSubperiodWrap" class="hidden">Periode<select id="reportSubperiod"></select></label>
+              <label>Rentang tanggal mulai<input type="date" id="reportStart" required></label>
+              <label>Rentang tanggal akhir<input type="date" id="reportEnd" required></label>
+              <label>Tertanggal laporan<input type="date" id="reportIssued" required></label>
+            </div>
+            <div class="form-actions"><button type="button" class="secondary-button" id="resetReportWizard">Reset periode</button></div>
+          </form>
+
+          <section class="panel rpt-modebar">
+            <div class="form-section-title">2. Pilih yang mau dicetak</div>
+            <div class="seg" id="rptMode">
+              <button type="button" class="seg-btn active" data-mode="rekap"><span class="seg-ic">▤</span><b>Laporan Rekap</b><small>L1–L5, Model A, F7, NTCR, PNBP, dll. (15 laporan)</small></button>
+              <button type="button" class="seg-btn" data-mode="cerai"><span class="seg-ic">⚖</span><b>Cerai Talak &amp; Gugat</b><small>Model T dan Model C, satu lembar per perkara</small></button>
+              <button type="button" class="seg-btn" data-mode="n8"><span class="seg-ic">✎</span><b>Model N8</b><small>Berita Acara Pemeriksaan, satu lembar per calon pengantin</small></button>
+              <button type="button" class="seg-btn" data-mode="bu"><span class="seg-ic">⚠</span><b>Nikah di Bawah Umur</b><small>Nama, usia, dan NIK catin di bawah 19 tahun</small></button>
+            </div>
+          </section>
+
+          <section id="modeRekap" class="panel">
+            <div class="rpt-picker"><div class="rpt-picker-head"><b>Laporan rekap yang dicetak</b><span><button type="button" class="text-button" id="reportCheckAll">Pilih semua</button><button type="button" class="text-button" id="reportCheckNone">Kosongkan</button></span></div><div id="reportChecklist" class="rpt-checklist"></div></div>
+            <div class="info-banner report-note"><b>ⓘ</b><span>Pratinjau muncul otomatis begitu periode atau centang laporan berubah. Semua data (MASTER DATA, SIMPONI, cerai, stok) sudah tersimpan, jadi bulan apa pun bisa dibuka kembali tanpa input ulang.</span></div>
+            <div class="l2s-box"><div><b>Kirim L.2 Usia ke spreadsheet kabupaten</b><small>Mengisi baris KUA di tab bulan terpilih (periode Bulanan). Link diatur di Data KUA.</small></div><button type="button" class="secondary-button" id="sendL2Usia">Kirim L.2 Usia</button></div>
+            <div class="form-actions"><button type="button" class="secondary-button" id="refreshReport">Segarkan Pratinjau</button><button type="button" class="primary-button" id="printAllReports">Cetak Semua yang Dipilih</button></div>
+          </section>
+
+          <section id="modeBu" class="panel hidden">
+            <div class="panel-heading"><div><h2>Nikah di Bawah Umur</h2><p>Dari MASTER DATA menurut Tanggal Akad pada periode di atas: catin yang usianya kurang dari 19 tahun saat akad.</p></div><button type="button" class="primary-button" id="buPrint">Cetak Laporan</button></div>
+            <div id="buPreview" class="report-preview-table"></div>
+          </section>
+
+          <section id="modeDok" class="panel hidden">
+            <div class="panel-heading"><div><h2 id="dokTitle">Dokumen</h2><p id="dokHint"></p></div></div>
+            <div id="dokWarn"></div>
+            <div class="dok-tools"><input type="search" id="dokSearch" placeholder="Cari nama atau nomor perkara..."><span class="dok-tools-r"><button type="button" class="text-button hidden" id="dokNomor">⚙ Atur nomor awal</button><span id="dokCount" class="dok-count"></span><button type="button" class="text-button" id="dokAll">Pilih semua</button><button type="button" class="text-button" id="dokNone">Kosongkan</button></span></div>
+            <div class="dok-split"><div id="dokList" class="dok-list"></div><div id="dokPreview" class="dok-preview"></div></div>
+            <div class="form-actions dok-actions"><button type="button" class="secondary-button" id="dokPrintView">Cetak yang sedang dilihat</button><button type="button" class="secondary-button" id="dokPrintAll">Cetak semua</button><button type="button" class="primary-button" id="dokPrintSel">Cetak yang dicentang</button></div>
+          </section>
+          <section id="reportPreviewPanel" class="panel report-preview-panel hidden"><div class="panel-heading"><div><h2 id="reportPreviewTitle">Pratinjau Laporan</h2><p id="reportPreviewMeta"></p></div><button type="button" class="primary-button" id="printReport">Cetak / Simpan PDF</button></div><div id="reportPreviewTable" class="table-wrap"></div></section>
+        </section>
+
+        <section class="page" id="page-data-kua">
+          <div class="page-title"><span class="eyebrow">PENGATURAN IDENTITAS</span><h1>Data KUA</h1><p>Identitas ini disimpan untuk digunakan pada kop, penandatangan, dan template laporan. Dapat disesuaikan untuk masing-masing KUA.</p></div>
+          <form id="dataKuaForm" class="panel form-panel kua-form">
+            <div class="form-section-title">Identitas Kantor</div><div class="form-grid">
+              <label>KUA Kecamatan<input name="kuaKecamatan" placeholder="Nama kecamatan" required></label><label>Nomor Kecamatan<input name="nomorKecamatan"></label>
+              <label>Tipologi KUA<input name="tipologiKua"></label><label>Kabupaten/Kota<input name="kabupatenKota" placeholder="Nama kabupaten/kota"></label>
+              <label>Provinsi<input name="provinsi" placeholder="Nama provinsi"></label><label>Nomor Telepon KUA<input name="teleponKua"></label>
+              <label>E-mail KUA<input type="email" name="emailKua"></label><label>Alamat KUA<input name="alamatKua"></label>
+            </div>
+            <div class="form-section-title">Kepala Kantor Kementerian Agama</div><div class="form-grid"><label>Status jabatan<select name="pltKepalaKemenag"><option value="Ya">Plt (Pelaksana Tugas) Kepala Kantor</option><option value="Tidak">Kepala Kantor definitif (bukan Plt)</option></select></label><label>Nama Kepala Kemenag<input name="namaKepalaKemenag"></label><label>NIP<input name="nipKepalaKemenag"></label><label>Pangkat/Golongan<input name="pangkatKepalaKemenag"></label></div>
+            <div class="form-section-title">Kepala KUA</div><div class="form-grid"><label>Nama Kepala KUA<input name="namaKepalaKua"></label><label>NIP<input name="nipKepalaKua"></label><label>Pangkat/Golongan<input name="pangkatKepalaKua"></label><label>Nama Kepala KUA tanpa gelar<input name="namaKepalaKuaTanpaGelar"></label><label>Nomor surat (bagian tengah)<input name="nomorSuratTengah" placeholder="Nomor bagian tengah surat"></label></div>
+            <div class="form-section-title">Spreadsheet Rekap Kabupaten (L.2 Usia)</div><p class="form-help">Tempel link spreadsheet L.2 Usia dari Kemenag kabupaten. Ganti tiap tahun. Akun yang menjalankan KANAKA harus punya akses Editor.</p><div class="form-grid"><label>Link spreadsheet L.2 Usia<input name="linkL2Usia" placeholder="https://docs.google.com/spreadsheets/d/..."></label></div>
+            <div class="form-section-title">Pejabat dan DIPA untuk Laporan BOP</div><p class="form-help">Dipakai pada kop dan tanda tangan dokumen BOP (BKU, kuitansi, LPJ). Boleh dikosongkan bila KUA tidak membuat laporan BOP.</p><div class="form-grid">
+              <label>Nama Kepala Seksi Bimas Islam<input name="namaKasiBimais"></label><label>NIP Kepala Seksi<input name="nipKasiBimais"></label>
+              <label>Nama PPK<input name="namaPpk"></label><label>NIP PPK<input name="nipPpk"></label>
+              <label>Nama Pelaksana/Pengelola BOP<input name="namaPelaksanaBop"></label><label>NIP Pelaksana BOP<input name="nipPelaksanaBop"></label>
+              <label>KPPN<input name="kppn" placeholder="Contoh: Madiun"></label><label>Kode KPPN<input name="kodeKppn" placeholder="Contoh: 033"></label>
+              <label>Nomor DIPA<input name="nomorDipa" placeholder="Contoh: SP DIPA-025.03.2.299160/2026"></label><label>Tanggal DIPA<input name="tanggalDipa" placeholder="Contoh: 1 Desember 2025"></label>
+              <label>Nama Satuan Kerja<input name="namaSatker" placeholder="Kosong = Kantor Kementerian Agama + kabupaten"></label><label>Kode Satuan Kerja<input name="kodeSatker" placeholder="Contoh: 299160"></label>
+              <label>Kode Kabupaten<input name="kodeKabupaten" placeholder="Contoh: 02"></label><label>Kode Unit KUA<input name="kodeUnitKua" placeholder="Contoh: 11"></label>
+            </div>
+            <div class="form-section-title">Data Penghulu</div><div class="form-grid">
+              <label>Nama Penghulu 1<input name="namaPenghulu1"></label><label>NIP Penghulu 1<input name="nipPenghulu1"></label><label>Pangkat/Gol. Penghulu 1<input name="pangkatPenghulu1"></label>
+              <label>Nama Penghulu 2<input name="namaPenghulu2"></label><label>NIP Penghulu 2<input name="nipPenghulu2"></label><label>Pangkat/Gol. Penghulu 2<input name="pangkatPenghulu2"></label>
+              <label>Nama Penghulu 3<input name="namaPenghulu3"></label><label>NIP Penghulu 3<input name="nipPenghulu3"></label><label>Pangkat/Gol. Penghulu 3<input name="pangkatPenghulu3"></label>
+            </div>
+            <div class="form-section-title">Daftar Desa/Kelurahan Wilayah Kerja</div><p class="form-help">Ubah nama desa sesuai wilayah kerja KUA. Baris kosong boleh dibiarkan.</p><div id="villageFields" class="village-grid"></div>
+            <div class="form-actions"><button type="reset" class="secondary-button">Kosongkan Form</button><button type="submit" class="primary-button">Simpan Data KUA</button></div>
+          </form>
+        </section>
+
+
+        <section class="page" id="page-bop">
+          <div class="page-title"><span class="eyebrow">KEUANGAN</span><h1>Laporan BOP</h1><p>Catat dana dan belanja sekali, lalu cetak seluruh dokumen BOP: sampul LPJ, rencana, laporan pertanggungjawaban, buku kas umum, realisasi, dan kuitansi.</p></div>
+          <div class="bop-bar">
+            <div class="bop-tabs" id="bopTabs"><button type="button" class="bop-tab active" data-tab="input"><i>🧾</i> Input Belanja</button><button type="button" class="bop-tab" data-tab="budget"><i>📅</i> Anggaran Tahunan</button><button type="button" class="bop-tab" data-tab="print"><i>🖨️</i> Cetak BOP</button></div>
+            <label class="bop-month">Bulan<input type="month" id="bopMonth"></label>
+          </div>
+          <div id="bopBudget" hidden>
+            <section class="panel bop-panel">
+              <h3>Anggaran BOP setahun</h3><p class="form-help">Isi sekali di awal tahun: total dana BOP, lalu bagi ke Januari–Desember. Saat membuat laporan bulanan, dana diterima langsung muncul, tinggal input belanja.</p>
+              <form id="bopBudgetForm" class="bop-budget" autocomplete="off">
+                <div class="bop-budget-top"><label>Tahun<select name="tahun" id="bopBudgetYear"></select></label><label>Total dana BOP setahun<div class="rp-field big"><span>Rp</span><input name="total" inputmode="numeric" placeholder="15.000.000" required></div></label><button type="button" class="secondary-button" id="bopBudgetSplit">Bagi rata 12 bulan</button></div>
+                <div class="bop-budget-grid" id="bopBudgetGrid"></div>
+                <div class="bop-budget-sum" id="bopBudgetSum"></div>
+                <div class="form-actions"><button type="submit" class="primary-button">Simpan Anggaran</button></div>
+              </form>
+            </section>
+          </div>
+          <div id="bopInput">
+            <div class="bop-cards" id="bopCards"></div>
+            <div class="bop-grid">
+              <section class="panel bop-panel">
+                <h3>Dana BOP diterima</h3><p class="form-help">Pencairan dana bulan ini (muncul di baris pertama buku kas).</p>
+                <form id="bopDanaForm" class="bop-mini"><label>Tanggal<input type="date" name="tanggal" required></label><label>Jumlah<div class="rp-field"><span>Rp</span><input name="jumlah" inputmode="numeric" placeholder="0" required autocomplete="off"></div></label><button class="primary-button" type="submit">Simpan Dana</button></form>
+                <div class="bop-terbilang" id="bopDanaTerbilang"></div>
+              </section>
+              <section class="panel bop-panel">
+                <h3 id="bopFormTitle">Tambah belanja</h3>
+                <div class="bop-chips" id="bopChips"></div>
+                <form id="bopForm" class="bop-form" autocomplete="off">
+                  <input type="hidden" name="id"><input type="hidden" name="uraian"><input type="hidden" name="akun">
+                  <div class="bop-picked" id="bopPicked">Pilih jenis belanja di atas</div>
+                  <div class="bop-custom" id="bopCustom" hidden><label>Nama belanja lain<input name="uraianLain" placeholder="Contoh: Belanja Pemeliharaan"></label><label>Akun (6 digit)<input name="akunLain" maxlength="6" inputmode="numeric" placeholder="522111"></label></div>
+                  <div class="bop-row3"><label>Tanggal<input type="date" name="tanggal" required></label><label>Nama toko<input name="toko" list="bopTokoList" placeholder="Nama toko / penyedia" required></label><label>No. bukti<input name="noBukti" type="number" min="1" required></label></div>
+                  <datalist id="bopTokoList"></datalist>
+                  <label>Jumlah<div class="rp-field big"><span>Rp</span><input name="jumlah" inputmode="numeric" placeholder="0" required></div></label>
+                  <div class="bop-terbilang" id="bopTerbilang"></div>
+                  <label>Keterangan tambahan <small>(opsional, muncul di kuitansi)</small><input name="rincian" placeholder="Contoh: kertas A4 dan tinta printer"></label>
+                  <div class="form-actions"><button type="button" class="secondary-button" id="bopCancel" hidden>Batal ubah</button><button type="submit" class="primary-button" id="bopSubmit">Tambah Belanja</button></div>
+                </form>
+              </section>
+            </div>
+            <section class="panel bop-panel"><h3>Buku belanja</h3><div class="table-wrap"><table class="bop-table"><thead><tr><th>No</th><th>Uraian</th><th>Akun</th><th>No Bukti</th><th>Tanggal</th><th>Nama Toko</th><th class="num">Debet</th><th class="num">Kredit</th><th class="num">Saldo</th><th></th></tr></thead><tbody id="bopLedger"></tbody></table></div><div class="bop-terbilang" id="bopLedgerTerbilang"></div></section>
+          </div>
+          <div id="bopPrint" hidden>
+            <section class="panel bop-panel">
+              <h3>Pengaturan dokumen bulan ini</h3>
+              <form id="bopPeriodForm" class="bop-set"><label>Tanggal rencana<input type="date" name="tglRencana"></label><label>Tanggal laporan<input type="date" name="tglLaporan"></label><label>Pajak<div class="rp-field"><span>Rp</span><input name="pajak" inputmode="numeric" value="0"></div></label><label>Lain-lain<div class="rp-field"><span>Rp</span><input name="lain" inputmode="numeric" value="0"></div></label><button class="secondary-button" type="submit">Simpan</button></form>
+              <p class="form-help">Kop, pejabat, DIPA, dan KPPN diambil dari menu Data KUA.</p>
+            </section>
+            <section class="panel bop-panel">
+              <h3>Dokumen yang dicetak</h3>
+              <div class="bop-docs" id="bopDocs"></div>
+              <div class="form-actions"><button class="secondary-button" id="bopPreviewBtn" type="button">Tampilkan Pratinjau</button><button class="primary-button" id="bopPrintBtn" type="button">Cetak Dokumen Terpilih</button></div>
+            </section>
+            <div id="bopPreview" class="bop-preview"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-stok">
+          <div class="page-title"><span class="eyebrow">PENGELOLAAN PERSEDIAAN</span><h1>Stok Buku Nikah</h1><p>Cukup catat stok yang MASUK. Pemakaian dihitung otomatis dari data akad dan duplikat, jadi laporan L.3 bulan, triwulan, semester atau tahun selalu sesuai.</p></div>
+          <form id="stockBatchForm" class="panel form-panel">
+            <div class="form-section-title">Catat stok masuk</div>
+            <p class="form-help">Untuk NA, tiap kiriman dicatat terpisah (nomor porporasi tidak harus berurutan antar kiriman). Saat pertama memakai Kanaka, isi stok yang masih ada: tanggal masuk = tanggal mulai dihitung, porporasi awal = nomor pertama yang masih ready pada tanggal itu.</p>
+            <div class="form-grid">
+              <label>Tanggal masuk<input type="date" name="tanggal" required></label>
+              <label>Jenis<select name="jenis"><option value="NA">NA — berporporasi</option><option value="N">N</option><option value="NB">NB</option><option value="DN">DN</option><option value="KN">KN</option></select></label>
+              <label data-qty>Jumlah<input type="number" min="1" step="1" name="jumlah" placeholder="Contoh: 311"></label>
+              <label data-na>Seri<input type="text" name="seri" value="JT" maxlength="6"></label>
+              <label data-na>Porporasi awal<input type="number" min="1" step="1" name="awal" placeholder="Contoh: 116867801"></label>
+              <label data-na>Porporasi akhir<input type="number" min="1" step="1" name="akhir" placeholder="Contoh: 116868300"></label>
+              <label>Keterangan<input type="text" name="keterangan" placeholder="Opsional"></label>
+            </div>
+            <div class="form-actions"><button type="submit" class="primary-button">Simpan Stok Masuk</button></div>
+          </form>
+          <section class="panel stock-summary-panel"><div class="panel-heading"><div><h2>Posisi Stok Saat Ini</h2><p>Dihitung sampai hari ini dari stok masuk, akad, dan duplikat.</p></div><button type="button" class="text-button" id="refreshStock">↻ Muat ulang</button></div><div id="stockSummary" class="table-wrap"><div class="loading-line">Memuat stok...</div></div></section>
+          <section class="panel stock-summary-panel"><div class="panel-heading"><div><h2>Riwayat Stok Masuk</h2><p>Salah catat? Hapus barisnya lalu catat ulang.</p></div></div><div id="stockHistory" class="table-wrap"></div></section>
+        </section>
+
+        <section class="page" id="page-cerai">
+          <div class="page-title">
+            <span class="eyebrow">PENCATATAN PERKARA</span>
+            <h1>Input Cerai</h1>
+            <p>Catat data cerai talak maupun cerai gugat.</p>
+          </div>
+          <section class="panel" id="ceraiPdfImportPanel" style="margin-bottom:18px">
+            <div class="panel-heading"><div><h2>Input File Alip</h2><p>Unggah PDF rekap perkara dari ALIP Pengadilan Agama. Bulan dikenali otomatis dari tanggal akta cerai.</p></div></div>
+            <div class="form-actions" style="justify-content:flex-start;margin-top:0"><button type="button" class="primary-button" id="ceraiPdfExtractBtn">＋ Input File Alip</button><input id="ceraiPdfFile" type="file" accept="application/pdf,.pdf" multiple hidden></div>
+            <div id="ceraiPdfStatus" class="helper-text" aria-live="polite"></div>
+          </section>
+          <form id="ceraiForm" class="panel form-panel">
+            <div class="form-section-title">Informasi Perkara</div>
+            <div class="form-grid">
+              <label>Jenis Cerai <select name="jenis" required><option value="">Pilih jenis</option><option>Cerai Talak</option><option>Cerai Gugat</option></select></label>
+              <label>Nomor Perkara <input name="nomorPerkara" required></label>
+              <label>Tanggal Putusan <input type="date" name="tanggalPutusan"></label>
+              <label>Tanggal Akta Cerai <input type="date" name="tanggalAktaCerai"></label>
+              <label>Nama Pengadilan <input name="pengadilan"></label>
+            </div>
+            <div class="form-section-title">Data Suami</div>
+            <div class="form-grid">
+              <label>Nama Suami <input name="namaSuami" required></label>
+              <label>NIK Suami <input name="nikSuami" inputmode="numeric" maxlength="16"></label>
+            </div>
+            <div class="form-section-title">Data Istri</div>
+            <div class="form-grid">
+              <label>Nama Istri <input name="namaIstri" required></label>
+              <label>NIK Istri <input name="nikIstri" inputmode="numeric" maxlength="16"></label>
+            </div>
+            <div class="form-section-title">Data Pernikahan</div>
+            <div class="form-grid">
+              <label>Tanggal Akad <input type="date" name="tanggalAkad"></label>
+              <label>Nomor Akta Nikah <input name="nomorAkta"></label>
+            </div>
+            <label>Keterangan <textarea name="keterangan" rows="3"></textarea></label>
+            <div class="form-actions"><button type="reset" class="secondary-button">Kosongkan</button><button class="primary-button" type="submit">Simpan Data Cerai</button></div>
+          </form>
+        </section>
+
+        <section class="page" id="page-ibadah">
+          <div class="page-title"><span class="eyebrow">DATA PENDUKUNG LAPORAN</span><h1>Rumah Ibadah</h1><p>Catat masjid, langgar, musholla, dan PM per desa. Jumlahnya otomatis mengisi Model A. Desa mengikuti daftar desa di Data KUA.</p></div>
+          <div id="toolIbadah"></div>
+        </section>
+
+        <section class="page" id="page-wakaf">
+          <div class="page-title"><span class="eyebrow">DATA PENDUKUNG LAPORAN</span><h1>Wakaf &amp; Bazis</h1><p>Catat tanah wakaf (bidang, luas, status sertifikat dan AIW) serta Bazis per desa. Otomatis mengisi laporan Model F7 dan bagian perwakafan serta Bazis pada Model A.</p></div>
+          <div class="tool-heading">Tanah Wakaf</div>
+          <div id="toolWakaf"></div>
+          <div class="tool-heading">Bazis</div>
+          <div id="toolBazis"></div>
+        </section>
+
+        <section class="page" id="page-duplikat">
+          <div class="page-title">
+            <span class="eyebrow">PENCATATAN DOKUMEN</span>
+            <h1>Input Duplikat</h1>
+            <p>Catat buku nikah yang keluar karena duplikat atau karena buku rusak. Keduanya memakai 1 NA.</p>
+          </div>
+          <form id="duplikatForm" class="panel form-panel">
+            <div class="form-grid">
+              <label>Jenis <select name="jenis" required><option value="Duplikat">Duplikat</option><option value="Buku Rusak">Buku Rusak</option></select></label>
+              <label>Nomor Duplikat <input name="nomorDuplikat"></label>
+              <label>Tanggal Permohonan <input type="date" name="tanggalPermohonan"></label>
+              <label>Nama Suami <input name="namaSuami" required></label>
+              <label>NIK Suami <input name="nikSuami" inputmode="numeric" maxlength="16"></label>
+              <label>Nama Istri <input name="namaIstri" required></label>
+              <label>NIK Istri <input name="nikIstri" inputmode="numeric" maxlength="16"></label>
+              <label>Tanggal Akad <input type="date" name="tanggalAkad"></label>
+              <label>Nomor Akta Nikah <input name="nomorAkta"></label>
+              <label>Petugas <input name="petugas"></label>
+            </div>
+            <label>Alasan Permohonan / Penyebab Rusak <textarea name="alasan" rows="2"></textarea></label>
+            <label>Keterangan <textarea name="keterangan" rows="2"></textarea></label>
+            <div class="form-actions"><button type="button" class="secondary-button hidden" id="dupCancelEdit">Batal Edit</button><button type="reset" class="secondary-button" id="dupReset">Kosongkan</button><button class="primary-button" type="submit" id="dupSubmit">Simpan Data Duplikat</button></div>
+          </form>
+          <section class="panel dup-list-panel">
+            <div class="panel-heading"><div><h2>Data Duplikat / Buku Rusak Tersimpan</h2><p>Klik Edit untuk mengubah data (formulir di atas terisi otomatis), atau Hapus bila salah input.</p></div>
+              <label class="dup-filter">Bulan<input type="month" id="dupMonth"></label></div>
+            <div class="table-wrap"><table class="preview-table dup-table"><thead><tr><th>Tgl Permohonan</th><th>Jenis</th><th>Nomor Duplikat</th><th>Suami</th><th>Istri</th><th>Nomor Akta Nikah</th><th></th></tr></thead><tbody id="dupRows"><tr><td colspan="7">Memuat...</td></tr></tbody></table></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-header"><div><h2 id="modalTitle">Pratinjau Data</h2><p id="modalSubtitle">Periksa data sebelum menyimpan</p></div><button class="icon-button" data-close-modal>×</button></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="busyOverlay" class="busy-overlay hidden"><div class="spinner"></div><strong id="busyText">Memproses...</strong></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <?!= include('JS'); ?>
+</body>
+</html>

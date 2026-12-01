@@ -1,0 +1,61 @@
+{
+  "name": "kanaka",
+  "version": "1.0.0",
+  "description": "KANAKA - Aplikasi Pelaporan KUA",
+  "main": "main.js",
+  "author": "Kufu Project",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node engine/test.js",
+    "build": "electron-builder --win nsis --publish never",
+    "kumpulkan": "node scripts/kumpulkan.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "pdfjs-dist": "3.11.174",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "id.kanaka.app",
+    "productName": "KANAKA",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "engine/**/*",
+      "gas/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KANAKA",
+      "language": "1057",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "KANAKA-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GANTI-USERNAME-GITHUB",
+        "repo": "kanaka",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
