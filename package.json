@@ -1,6 +1,6 @@
 {
   "name": "kanaka",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "KANAKA - Aplikasi Pelaporan KUA",
   "main": "main.js",
   "author": "Kufu Project",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "electron-updater": "^6.3.9",
+    "pdf-lib": "1.17.1",
     "pdfjs-dist": "3.11.174",
     "xlsx": "0.18.5"
   },
@@ -52,8 +53,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "allandany",
-        "repo": "KANAKA",
+        "owner": "GANTI-USERNAME-GITHUB",
+        "repo": "kanaka",
         "releaseType": "release"
       }
     ]
