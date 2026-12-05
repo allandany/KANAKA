@@ -25,6 +25,10 @@ function getReportBundle(config) {
     try { data[k] = builders[k](ctx); }
     catch (err) { data[k] = {error: String(err && err.message || err)}; ctx.warnings.push('Laporan ' + k + ' gagal dibuat: ' + (err && err.message || err)); }
   });
+  if (keys.indexOf('realisasi') >= 0 || keys.indexOf('penerimaan') >= 0 || keys.indexOf('rekap') >= 0) {
+    if (ctx.bankKosong) ctx.warnings.push('Bank penerima: ' + ctx.bankKosong + ' akad sudah setor tetapi kolom NAMA BANK di MASTER DATA kosong, sehingga dihitung ' + RPT_BANK_DEFAULT + '. Impor ulang Laporan SIMPONI atau isi kolom NAMA BANK.');
+    if (ctx.bankLain) ctx.warnings.push('Bank selain MANDIRI/BRI/BNI (masuk kolom "Bank lain"): ' + Object.keys(ctx.bankLain).map(k => k + ' (' + ctx.bankLain[k] + ')').join(', ') + '.');
+  }
   return {meta: ctx.meta, data: data, warnings: ctx.warnings.filter((w, i, a) => a.indexOf(w) === i), count: ctx.rows.length};
 }
 
@@ -70,6 +74,7 @@ function rptContext_(config) {
   [kua.namaKepalaKua, kua.namaPenghulu1, kua.namaPenghulu2, kua.namaPenghulu3].forEach(n => { const b = rptBaseName_(n); if (b) ctx.penghuluBase[b] = String(n).trim(); });
   ctx.rows = rptReadMaster_(ctx);
   ctx.cerai = rptReadCerai_(ctx);
+  ctx.duplikat = rptReadDuplikat_(ctx);
   return ctx;
 }
 
@@ -126,7 +131,7 @@ function rptReadMaster_(ctx) {
       noAkta: txt(r, 'akta'), noDaftar: txt(r, 'daftar'), jam: txt(r, 'jam'), ntpn: txt(r, 'ntpn'),
       setor: rptDay_(parseKanakaDate_(setorRaw)), setorRaw: setorRaw,
       luar: di.indexOf('LUAR') >= 0 || di.indexOf('BEDOL') >= 0,
-      bank: /MANDIRI/.test(bankTxt) ? 'MANDIRI' : /\bBNI\b/.test(bankTxt) ? 'BNI' : /\bBRI\b/.test(bankTxt) ? 'BRI' : (/\bBANK\b/.test(bankTxt) && !/BIMASAKTI/.test(bankTxt) ? 'LAIN' : RPT_BANK_DEFAULT),
+      bank: rptBank_(bankTxt, ctx, setorRaw),
       porf: num(get(r, 'porf')), seri: txt(r, 'seri')
     });
   });
@@ -164,6 +169,41 @@ function rptReadCerai_(ctx) {
     const desa = talak ? (find(aS) || find(aI)) : (find(aI) || find(aS));
     if (!desa) ctx.warnings.push('Perkara cerai ' + r[2] + ': desa tidak terbaca dari alamat, tidak masuk rekap per desa.');
     out.push({talak: talak, perkara: String(r[2]), desa: desa, hukum: part('Hukum').toUpperCase(), keadaan: part('Keadaan').toUpperCase(), sebab: part('Sebab').toUpperCase(), tgl: tgl});
+  });
+  return out;
+}
+
+// Duplikat buku nikah (bukan buku rusak) pada rentang Tanggal Permohonan. Desa dicari dari MASTER DATA
+// lewat Nomor Akta Nikah atau nama suami + istri; bila tidak ketemu, dihitung pada desa pertama dan diberi peringatan.
+function rptReadDuplikat_(ctx) {
+  const sh = ctx.ss.getSheetByName('INPUT DUPLIKAT');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const dv = sh.getDataRange().getValues();
+  const dh = dv[0].map(normalizeHeader_);
+  const ix = n => dh.indexOf(normalizeHeader_(n));
+  const iT = ix('Tanggal Permohonan'), iW = ix('Waktu Input'), iJ = ix('Jenis'), iA = ix('Nomor Akta Nikah'), iS = ix('Nama Suami'), iI = ix('Nama Istri'), iN = ix('Nomor Duplikat');
+  const byAkta = {}, byNama = {};
+  const ms = ctx.ss.getSheetByName('MASTER DATA');
+  if (ms && ms.getLastRow() > 1) {
+    const mv = ms.getDataRange().getValues(), mh = mv[0].map(normalizeHeader_);
+    const mc = n => mh.indexOf(normalizeHeader_(n));
+    const cD = mc('Nama Desa / Kelurahan'), cA = mc('NO AKTA NIKAH'), cS = mc('Nama Suami'), cI = mc('Nama Istri');
+    mv.slice(1).forEach(r => {
+      const desa = cD < 0 ? '' : rptDesaKey_(r[cD], ctx.desaList);
+      if (!desa) return;
+      if (cA >= 0 && rptKey_(r[cA])) byAkta[rptKey_(r[cA])] = desa;
+      if (cS >= 0 && cI >= 0) byNama[rptKey_(r[cS]) + '|' + rptKey_(r[cI])] = desa;
+    });
+  }
+  const out = [];
+  dv.slice(1).forEach(r => {
+    if (r.every(x => x === '' || x == null)) return;
+    if (iJ >= 0 && /rusak/i.test(String(r[iJ]))) return;
+    const tgl = rptDay_((iT >= 0 ? parseKanakaDate_(r[iT]) : null) || (iW >= 0 ? parseKanakaDate_(r[iW]) : null));
+    if (!tgl || tgl < ctx.start || tgl > ctx.end) return;
+    let desa = (iA >= 0 && byAkta[rptKey_(r[iA])]) || (iS >= 0 && iI >= 0 && byNama[rptKey_(r[iS]) + '|' + rptKey_(r[iI])]) || '';
+    if (!desa) ctx.warnings.push('Duplikat ' + (iN >= 0 ? r[iN] : '') + ' (' + (iS >= 0 ? r[iS] : '') + '): desa tidak ditemukan di MASTER DATA, dihitung pada ' + ctx.desaList[0] + '.');
+    out.push({desa: desa || ctx.desaList[0], tgl: tgl});
   });
   return out;
 }
@@ -234,6 +274,7 @@ function rptL1_(ctx) {
     if (r.luar) v[11]++; else v[10]++;
   });
   ctx.cerai.forEach(c => { const row = d.map[c.desa]; if (!row) return; if (c.talak) row.v[16]++; else row.v[19]++; });
+  (ctx.duplikat || []).forEach(x => { const row = d.map[x.desa]; if (row) row.v[15]++; });
   return {rows: d.rows, total: rptTotals_(d.rows, 23)};
 }
 
@@ -452,6 +493,17 @@ function rptPencatatan_(ctx) {
 
 // Nikah di bawah umur: salah satu/kedua catin berusia kurang dari 19 tahun (batas minimal UU No. 16 Tahun 2019) saat akad.
 const RPT_UMUR_MIN = 19;
+/** Bank penerima dari kolom NAMA BANK (nama singkat atau lengkap). Kosong = default dengan peringatan. */
+function rptBank_(t, ctx, setorRaw) {
+  t = String(t || '').toUpperCase();
+  if (/MANDIRI/.test(t)) return 'MANDIRI';
+  if (/\bBNI\b|NEGARA\s+INDONESIA/.test(t)) return 'BNI';
+  if (/\bBRI\b|RAKYAT\s+INDONESIA/.test(t)) return 'BRI';
+  if (t.trim()) { ctx.bankLain = ctx.bankLain || {}; ctx.bankLain[t.trim()] = (ctx.bankLain[t.trim()] || 0) + 1; return 'LAIN'; }
+  if (setorRaw) ctx.bankKosong = (ctx.bankKosong || 0) + 1;   // sudah setor tetapi banknya tidak tercatat
+  return RPT_BANK_DEFAULT;
+}
+
 function rptBawahUmur_(ctx) {
   const list = ctx.rows.filter(r => (r.umurS != null && r.umurS < RPT_UMUR_MIN) || (r.umurI != null && r.umurI < RPT_UMUR_MIN));
   const noAge = ctx.rows.filter(r => r.umurS == null && r.umurI == null).length;

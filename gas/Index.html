@@ -139,6 +139,7 @@
               <button type="button" class="seg-btn active" data-mode="rekap"><span class="seg-ic">▤</span><b>Laporan Rekap</b><small>L1–L5, Model A, F7, NTCR, PNBP, dll. (15 laporan)</small></button>
               <button type="button" class="seg-btn" data-mode="cerai"><span class="seg-ic">⚖</span><b>Cerai Talak &amp; Gugat</b><small>Model T dan Model C, satu lembar per perkara</small></button>
               <button type="button" class="seg-btn" data-mode="n8"><span class="seg-ic">✎</span><b>Model N8</b><small>Berita Acara Pemeriksaan, satu lembar per calon pengantin</small></button>
+              <button type="button" class="seg-btn" data-mode="st"><span class="seg-ic">✉</span><b>Surat Tugas Penghulu</b><small>Otomatis per calon pengantin, tanpa unduh SIMKAH satu per satu</small></button>
               <button type="button" class="seg-btn" data-mode="bu"><span class="seg-ic">⚠</span><b>Nikah di Bawah Umur</b><small>Nama, usia, dan NIK catin di bawah 19 tahun</small></button>
             </div>
           </section>
@@ -158,9 +159,19 @@
           <section id="modeDok" class="panel hidden">
             <div class="panel-heading"><div><h2 id="dokTitle">Dokumen</h2><p id="dokHint"></p></div></div>
             <div id="dokWarn"></div>
+            <div id="dokStOpts" class="dok-stopts hidden">
+              <div class="form-grid">
+                <label>Logo Kemenag (sekali saja)<input type="file" id="stLogo" accept="image/png,image/jpeg"></label>
+                <label>Jabatan penghulu<input id="stJabatan" placeholder="Penghulu Ahli Madya"></label>
+                <label>Teks nomor surat<input id="stNomor" placeholder="${nomor_naskah}"></label>
+                <label>Teks tanda tangan elektronik<input id="stTtd" placeholder="${ttd_pengirim}"></label>
+                <label class="stfull">Tautan unduh SIMKAH (tempel satu tautan surat tugas, nomornya diganti otomatis)<input id="stSimkah" placeholder="https://simkah4.kemenag.go.id/...?no_daftar=ND..."></label>
+              </div>
+              <div class="form-actions"><button type="button" class="secondary-button" id="stSave">Simpan pengaturan surat</button><button type="button" class="secondary-button hidden" id="stOpenSimkah">Buka SIMKAH (login)</button></div>
+            </div>
             <div class="dok-tools"><input type="search" id="dokSearch" placeholder="Cari nama atau nomor perkara..."><span class="dok-tools-r"><button type="button" class="text-button hidden" id="dokNomor">⚙ Atur nomor awal</button><span id="dokCount" class="dok-count"></span><button type="button" class="text-button" id="dokAll">Pilih semua</button><button type="button" class="text-button" id="dokNone">Kosongkan</button></span></div>
             <div class="dok-split"><div id="dokList" class="dok-list"></div><div id="dokPreview" class="dok-preview"></div></div>
-            <div class="form-actions dok-actions"><button type="button" class="secondary-button" id="dokPrintView">Cetak yang sedang dilihat</button><button type="button" class="secondary-button" id="dokPrintAll">Cetak semua</button><button type="button" class="primary-button" id="dokPrintSel">Cetak yang dicentang</button></div>
+            <div class="form-actions dok-actions"><button type="button" class="primary-button hidden" id="dokSimkah">Unduh dari SIMKAH + ${ttd_pengirim}</button><button type="button" class="secondary-button hidden" id="dokWord">Unduh Word (.doc)</button><button type="button" class="secondary-button" id="dokPrintView">Cetak yang sedang dilihat</button><button type="button" class="secondary-button" id="dokPrintAll">Cetak semua</button><button type="button" class="primary-button" id="dokPrintSel">Cetak yang dicentang</button></div>
           </section>
           <section id="reportPreviewPanel" class="panel report-preview-panel hidden"><div class="panel-heading"><div><h2 id="reportPreviewTitle">Pratinjau Laporan</h2><p id="reportPreviewMeta"></p></div><button type="button" class="primary-button" id="printReport">Cetak / Simpan PDF</button></div><div id="reportPreviewTable" class="table-wrap"></div></section>
         </section>

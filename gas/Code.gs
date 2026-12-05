@@ -664,7 +664,7 @@ function rebuildMasterData() {
       'Alamat Akad Nikah':['Alamat Akad Nikah'],'Tanggal Akad':['Tanggal Akad'],
       'Jam Akad':['Jam Akad'],'Nikah Di':['Nikah Di'],
       'Nama Desa / Kelurahan':['Nama Kelurahan'],
-      'NAMA BANK':['Nama Bank Persepsi']
+      'NAMA BANK':['Nama Bank Persepsi','Nama Bank','Bank Persepsi','Bank Penerima','Nama Bank Penerima','Bank Penerima PNBP','Bank']
     };
     Object.keys(pairs).forEach(k => put(rec,k,get(r,pairs[k]),'simponi',false));
   });
@@ -905,7 +905,7 @@ function rebuildMasterDataByPeristiwa() {
       'Kewarganegaraan Wali':['Kewarganegaraan Wali'],'Agama Wali':['Agama Wali'],
       'Nama Saksi Satu':['Nama Saksi 1','Nama Saksi Satu'],'Nama Saksi Dua':['Nama Saksi 2','Nama Saksi Dua'],
       'TANGGAL SETOR':['Tanggal Setor','Tanggal dan Jam Setor'],'Nikah Di':['Nikah Di','Lokasi Nikah'],
-      'NAMA BANK':['Nama Bank','Nama Bank Persepsi']
+      'NAMA BANK':['Nama Bank Persepsi','Nama Bank','Bank Persepsi','Bank Penerima','Nama Bank Penerima','Bank Penerima PNBP','Bank']
     };
     Object.keys(map).forEach(h => put(rec,h,val(row,map[h]),true));
     if (!rec['Nama KUA']) rec['Nama KUA'] = defaultNamaKua_();
@@ -932,7 +932,7 @@ function rebuildMasterDataByPeristiwa() {
     }},
     {sheet:sources.simponi, map:{
       'NO AKTA NIKAH':['No Akta Nikah','Nomor Akta Nikah'],'No Billing':['No Billing'],'No NTPN':['No NTPN','NTPN'],
-      'TANGGAL SETOR':['Tanggal dan Jam Setor','Tanggal Setor'],'Nama Desa / Kelurahan':['Nama Kelurahan','Kelurahan'],'NAMA BANK':['Nama Bank Persepsi','Nama Bank'],
+      'TANGGAL SETOR':['Tanggal dan Jam Setor','Tanggal Setor'],'Nama Desa / Kelurahan':['Nama Kelurahan','Kelurahan'],'NAMA BANK':['Nama Bank Persepsi','Nama Bank','Bank Persepsi','Bank Penerima','Nama Bank Penerima','Bank Penerima PNBP','Bank'],
       'No Seri Huruf':['No Seri Huruf'],'No Perforasi':['No Perforasi'],'Nama KUA':['Nama KUA'],'Nikah Di':['Nikah Di']
     }},
     {sheet:sources.bimwin, map:{
@@ -989,7 +989,7 @@ function rebuildMasterDataByPeristiwa() {
     'Nama Saksi Dua':['Nama Saksi 2','Saksi Dua','Nama Saksi Kedua'],
     'TANGGAL SETOR':['Tanggal Setor','Tanggal dan Jam Setor'],
     'Nikah Di':['Lokasi Nikah','Tempat Nikah'],
-    'NAMA BANK':['Nama Bank Persepsi','Nama Bank']
+    'NAMA BANK':['Nama Bank Persepsi','Nama Bank','Bank Persepsi','Bank Penerima','Nama Bank Penerima','Bank Penerima PNBP','Bank']
   };
   function matchTargetRecord(id) {
     // Kunci paling kuat didahulukan; bila nomor cocok tetapi nama pasangan

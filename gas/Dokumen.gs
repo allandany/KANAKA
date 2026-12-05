@@ -38,8 +38,25 @@ function dokMeta_(kua) {
   const kecamatan = String(kua.kuaKecamatan || '').replace(/^\s*(kantor urusan agama|kua)?\s*(kecamatan)?\s*/i, '').trim();
   return {
     kecamatan: kecamatan.toUpperCase(), kabupaten: String(kua.kabupatenKota || '').toUpperCase(),
-    provinsi: String(kua.provinsi || '').toUpperCase(), kepala: String(kua.namaKepalaKua || ''), nip: String(kua.nipKepalaKua || '')
+    provinsi: String(kua.provinsi || '').toUpperCase(), kepala: String(kua.namaKepalaKua || ''), nip: String(kua.nipKepalaKua || ''),
+    alamat: String(kua.alamatKua || '')
   };
+}
+
+// Pengaturan Surat Tugas (logo Kemenag, jabatan, teks placeholder tanda tangan elektronik), disimpan permanen.
+function getSuratTugasSetting() {
+  const P = PropertiesService.getScriptProperties();
+  let o = {};
+  try { o = JSON.parse(P.getProperty('SURAT_TUGAS') || '{}') || {}; } catch (e) { o = {}; }
+  return {simkahUrl: o.simkahUrl || 'https://simkah4.kemenag.go.id/8514c12f-8ebb-4cbb-9455-232994372954?no_daftar=', logo: o.logo || '', jabatan: o.jabatan || 'Penghulu Ahli Madya', ttd: o.ttd === undefined ? '${ttd_pengirim}' : o.ttd, nomor: o.nomor === undefined ? '${nomor_naskah}' : o.nomor};
+}
+function saveSuratTugasSetting(d) {
+  d = d || {};
+  if (d.logo && String(d.logo).length > 400000) throw new Error('Gambar logo terlalu besar (maksimal sekitar 300 KB).');
+  const cur = getSuratTugasSetting();
+  ['logo', 'jabatan', 'ttd', 'nomor', 'simkahUrl'].forEach(k => { if (d[k] !== undefined) cur[k] = String(d[k]); });
+  PropertiesService.getScriptProperties().setProperty('SURAT_TUGAS', JSON.stringify(cur));
+  return {success: true, setting: cur};
 }
 
 // ------------------------------------------------------------ NIK
@@ -220,8 +237,8 @@ function getN8Dokumen(config) {
   if (!sh || sh.getLastRow() < 2) return {meta: meta, items: [], warnings: ['MASTER DATA masih kosong. Input data SIMKAH dulu.'], total: 0};
   // Daftar petugas dari Data KUA (untuk NIP), dicocokkan lewat nama tanpa gelar.
   const staff = {};
-  [['namaKepalaKua', 'nipKepalaKua'], ['namaPenghulu1', 'nipPenghulu1'], ['namaPenghulu2', 'nipPenghulu2'], ['namaPenghulu3', 'nipPenghulu3']].forEach(pair => {
-    const n = String(kua[pair[0]] || '').trim(); if (n) staff[rptBaseName_(n)] = {nama: n, nip: String(kua[pair[1]] || '').trim()};
+  [['namaKepalaKua', 'nipKepalaKua', 'pangkatKepalaKua'], ['namaPenghulu1', 'nipPenghulu1', 'pangkatPenghulu1'], ['namaPenghulu2', 'nipPenghulu2', 'pangkatPenghulu2'], ['namaPenghulu3', 'nipPenghulu3', 'pangkatPenghulu3']].forEach(pair => {
+    const n = String(kua[pair[0]] || '').trim(); if (n) staff[rptBaseName_(n)] = {nama: n, nip: String(kua[pair[1]] || '').trim(), pangkat: String(kua[pair[2]] || '').trim()};
   });
   const v = sh.getDataRange().getValues();
   const h = v[0].map(normalizeHeader_);
@@ -241,9 +258,9 @@ function getN8Dokumen(config) {
     const periksa = dokDay_(c.daftar < 0 ? '' : r[c.daftar]) || akad;
     const petugasRaw = t(r, 'pPer') || t(r, 'pHad');
     let nip = t(r, 'pPer') ? t(r, 'nipPer') : t(r, 'nipHad');
-    let petugas = petugasRaw;
+    let petugas = petugasRaw, pangkat = '';
     const base = rptBaseName_(petugasRaw);
-    if (base && staff[base]) { petugas = staff[base].nama; if (!nip) nip = staff[base].nip; }
+    if (base && staff[base]) { petugas = staff[base].nama; if (!nip) nip = staff[base].nip; pangkat = staff[base].pangkat || ''; }
     if (!petugas) noPetugas.push(t(r, 'suami') + ' & ' + t(r, 'istri'));
     else if (!nip) noNip[petugas] = true;
     const di = t(r, 'di').toUpperCase();
@@ -251,10 +268,10 @@ function getN8Dokumen(config) {
     const alamat = t(r, 'alamat');
     items.push({
       key: (t(r, 'noP') || t(r, 'noD') || ('row' + (i + 2))) + '#' + (i + 2),
-      noPemeriksaan: t(r, 'noP'), suami: t(r, 'suami').toUpperCase(), istri: t(r, 'istri').toUpperCase(), wali: t(r, 'wali').toUpperCase(),
+      noPemeriksaan: t(r, 'noP'), noDaftar: t(r, 'noD'), suami: t(r, 'suami').toUpperCase(), istri: t(r, 'istri').toUpperCase(), wali: t(r, 'wali').toUpperCase(),
       hariAkad: DOK_HARI_[akad.getDay()].toUpperCase(), tglAkad: dokIndo_(akad), tglAkadIso: toIsoDate_(akad),
       waktu: dokJam_(c.jam < 0 ? '' : r[c.jam]), tempat: luar && alamat ? alamat.toUpperCase() : 'KUA KECAMATAN ' + meta.kecamatan,
-      petugas: petugas, nip: nip,
+      petugas: petugas, nip: nip, pangkat: pangkat, alamatAkad: alamat,
       hariPeriksa: DOK_HARI_[periksa.getDay()], tglPeriksa: dokIndo_(periksa), tglPeriksaIso: toIsoDate_(periksa),
       label: t(r, 'suami').toUpperCase() + ' & ' + t(r, 'istri').toUpperCase()
     });
