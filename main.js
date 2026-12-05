@@ -1,8 +1,9 @@
 // KANAKA Desktop: menjalankan kode KANAKA di dalam aplikasi, data disimpan di komputer pengguna.
-const {app, BrowserWindow, Menu, protocol, ipcMain, dialog, shell, net} = require('electron');
+const {app, BrowserWindow, Menu, protocol, ipcMain, dialog, shell, net, session} = require('electron');
 const path = require('path');
 const fs = require('fs');
 const {pathToFileURL} = require('url');
+const os = require('os');
 const {loadGas} = require('./engine/loader');
 
 protocol.registerSchemesAsPrivileged([{scheme: 'kanaka', privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
@@ -105,6 +106,60 @@ app.whenReady().then(() => {
   ipcMain.handle('gas', (e, fn, args) => {
     try { return {ok: true, r: engine.call(String(fn), Array.isArray(args) ? args : [])}; }
     catch (err) { return {ok: false, e: String(err && err.message || err)}; }
+  });
+  ipcMain.handle('preview', async (e, html) => {
+    let hidden = null;
+    try {
+      const tmp = path.join(os.tmpdir(), 'kanaka-cetak'); fs.mkdirSync(tmp, {recursive: true});
+      const stamp = Date.now();
+      const htmlFile = path.join(tmp, 'laporan-' + stamp + '.html'), pdfFile = path.join(tmp, 'laporan-' + stamp + '.pdf');
+      fs.writeFileSync(htmlFile, String(html), 'utf8');
+      hidden = new BrowserWindow({show: false, webPreferences: {sandbox: true, javascript: true}});
+      await hidden.loadFile(htmlFile);
+      await new Promise(r => setTimeout(r, 400));
+      const pdf = await hidden.webContents.printToPDF({preferCSSPageSize: true, printBackground: true});
+      fs.writeFileSync(pdfFile, pdf);
+      hidden.destroy(); hidden = null;
+      const v = new BrowserWindow({width: 1100, height: 850, title: 'Pratinjau cetak KANAKA', autoHideMenuBar: true, parent: win, webPreferences: {plugins: true, sandbox: true}});
+      v.loadURL(pathToFileURL(pdfFile).toString());
+      return {ok: true};
+    } catch (err) { if (hidden) try { hidden.destroy(); } catch (x) {} return {ok: false, e: String(err && err.message || err)}; }
+  });
+  let simkahWin = null;
+  ipcMain.handle('simkah:open', () => {
+    if (simkahWin && !simkahWin.isDestroyed()) { simkahWin.focus(); return {ok: true}; }
+    simkahWin = new BrowserWindow({width: 1200, height: 850, title: 'SIMKAH - login di sini, lalu kembali ke KANAKA', autoHideMenuBar: true, webPreferences: {partition: 'persist:simkah', sandbox: true}});
+    simkahWin.loadURL('https://simkah4.kemenag.go.id/');
+    return {ok: true};
+  });
+  ipcMain.handle('simkah:download', async (e, items, opts) => {
+    const {stampPdf} = require('./engine/stamp');
+    opts = opts || {};
+    const base = String(opts.base || '');
+    if (!/^https:\/\/simkah4\.kemenag\.go\.id\/.+no_daftar=$/.test(base)) return {ok: false, e: 'Tautan unduh SIMKAH belum benar. Isi dengan tautan satu surat tugas sampai "no_daftar=".'};
+    const pick = await dialog.showOpenDialog(win, {title: 'Pilih folder untuk menyimpan surat tugas', properties: ['openDirectory', 'createDirectory']});
+    if (pick.canceled || !pick.filePaths[0]) return {ok: false, e: 'Dibatalkan.'};
+    const dir = pick.filePaths[0];
+    const ses = session.fromPartition('persist:simkah');
+    const out = [];
+    for (const it of items) {
+      const res = {label: it.label, ok: false};
+      try {
+        if (!it.noDaftar) throw new Error('No Pendaftaran kosong di MASTER DATA');
+        const r = await ses.fetch(base + encodeURIComponent(it.noDaftar), {credentials: 'include'});
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.slice(0, 4).toString() !== '%PDF') throw new Error(r.status === 200 || (r.status >= 300 && r.status < 400) ? 'SIMKAH belum login atau tautan salah (bukan PDF)' : 'SIMKAH menjawab status ' + r.status);
+        const outBuf = opts.text ? await stampPdf(buf, opts.text) : buf;
+        const nama = ('Surat Tugas - ' + it.label + ' - ' + (it.tgl || '')).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        let f = path.join(dir, nama + '.pdf'), n = 2;
+        while (fs.existsSync(f)) f = path.join(dir, nama + ' (' + (n++) + ').pdf');
+        fs.writeFileSync(f, outBuf);
+        res.ok = true;
+      } catch (err) { res.e = String(err && err.message || err); }
+      out.push(res);
+    }
+    shell.openPath(dir);
+    return {ok: true, dir, results: out};
   });
   menu(); createWindow(); setupUpdater();
 });
