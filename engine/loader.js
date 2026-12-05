@@ -19,6 +19,13 @@ function mk(ok,fail){return new Proxy({},{get:function(t,name){
    if(r.ok){if(ok)ok(r.r)}else{if(fail)fail(new Error(r.e));else console.error(r.e)}
   },function(e){if(fail)fail(new Error(String(e&&e.message||e)))})}}})}
 window.google={script:{run:mk(null,null)}};
+var _open=window.open;
+window.open=function(u){
+ if(u&&u!==''&&u!=='about:blank')return _open.apply(window,arguments);
+ var buf=[];var w={document:{write:function(h){buf.push(String(h))},writeln:function(h){buf.push(String(h)+' ')},close:function(){}},focus:function(){},close:function(){},
+  print:function(){var h=buf.join('');if(window.__kanakaBridge&&window.__kanakaBridge.preview)window.__kanakaBridge.preview(h).then(function(r){if(r&&!r.ok&&window.showToast)window.showToast('Gagal membuat pratinjau: '+r.e,'error')})}};
+ return w;
+};
 document.addEventListener('DOMContentLoaded',function(){var i=document.querySelector('input[name=linkL2Usia]');if(i){var g=i.closest('.form-grid');if(g){var p=g.previousElementSibling,t=p&&p.previousElementSibling;[t,p,g].forEach(function(e){e&&(e.style.display='none')})}}var b=document.querySelector('.l2s-box');if(b)b.style.display='none'});})();</script>`;
 
 function loadGas(gasDir, dataDir) {
