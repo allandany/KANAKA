@@ -141,7 +141,7 @@ app.whenReady().then(() => {
     if (pick.canceled || !pick.filePaths[0]) return {ok: false, e: 'Dibatalkan.'};
     const dir = pick.filePaths[0];
     const ses = session.fromPartition('persist:simkah');
-    const out = [];
+    const out = [], parts = [];
     for (const it of items) {
       const res = {label: it.label, ok: false};
       try {
@@ -150,16 +150,21 @@ app.whenReady().then(() => {
         const buf = Buffer.from(await r.arrayBuffer());
         if (buf.slice(0, 4).toString() !== '%PDF') throw new Error(r.status === 200 || (r.status >= 300 && r.status < 400) ? 'SIMKAH belum login atau tautan salah (bukan PDF)' : 'SIMKAH menjawab status ' + r.status);
         const outBuf = opts.text ? await stampPdf(buf, opts.text) : buf;
-        const nama = ('Surat Tugas - ' + it.label + ' - ' + (it.tgl || '')).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-        let f = path.join(dir, nama + '.pdf'), n = 2;
-        while (fs.existsSync(f)) f = path.join(dir, nama + ' (' + (n++) + ').pdf');
-        fs.writeFileSync(f, outBuf);
+        parts.push(outBuf);
         res.ok = true;
       } catch (err) { res.e = String(err && err.message || err); }
       out.push(res);
     }
-    shell.openPath(dir);
-    return {ok: true, dir, results: out};
+    if (!parts.length) return {ok: true, dir, results: out};
+    const {PDFDocument} = require('pdf-lib');
+    const merged = await PDFDocument.create();
+    for (const b of parts) { const src = await PDFDocument.load(b); (await merged.copyPages(src, src.getPageIndices())).forEach(pg => merged.addPage(pg)); }
+    const nama = String(opts.name || 'Surat Tugas Penghulu').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    let f = path.join(dir, nama + '.pdf'), n = 2;
+    while (fs.existsSync(f)) f = path.join(dir, nama + ' (' + (n++) + ').pdf');
+    fs.writeFileSync(f, Buffer.from(await merged.save()));
+    shell.showItemInFolder(f);
+    return {ok: true, dir, file: f, results: out};
   });
   menu(); createWindow(); setupUpdater();
 });
