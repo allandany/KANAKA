@@ -27,7 +27,7 @@ const CERAI_HEADERS = [
 const DUPLIKAT_HEADERS = [
   'Waktu Input', 'Nomor Duplikat', 'Tanggal Permohonan',
   'Nama Suami', 'NIK Suami', 'Nama Istri', 'NIK Istri',
-  'Tanggal Akad', 'Nomor Akta Nikah', 'Alasan', 'Petugas', 'Keterangan', 'Jenis'
+  'Tanggal Akad', 'Nomor Akta Nikah', 'Alasan', 'Petugas', 'Keterangan', 'Jenis', 'Desa'
 ];
 
 function doGet() {
@@ -385,7 +385,17 @@ function ensureDuplikatSheet_() {
     try { styleHeader_(sh, col); } catch (e) {}
     if (sh.getLastRow() > 1) sh.getRange(2, col, sh.getLastRow() - 1, 1).setValue('Duplikat');   // data lama = duplikat
   }
+  if (headers.indexOf(normalizeHeader_('Desa')) < 0) {
+    const col2 = sh.getLastColumn() + 1;
+    sh.getRange(1, col2).setValue('Desa');
+    try { styleHeader_(sh, col2); } catch (e) {}
+  }
   return sh;
+}
+function getDuplikatDesaList() {
+  const kua = getDataKua(), out = [];
+  for (let i = 1; i <= 60; i++) { const v = String(kua['desa' + i] || '').trim().toUpperCase(); if (v) out.push(v); }
+  return out;
 }
 
 // Jenis: "Duplikat" atau "Buku Rusak". Keduanya memakai 1 NA; stok dihitung otomatis oleh Stok.gs.
@@ -394,7 +404,7 @@ const DUP_FIELDS_ = [
   ['nomorDuplikat', 'Nomor Duplikat', true], ['tanggalPermohonan', 'Tanggal Permohonan', false],
   ['namaSuami', 'Nama Suami', false], ['nikSuami', 'NIK Suami', true], ['namaIstri', 'Nama Istri', false], ['nikIstri', 'NIK Istri', true],
   ['tanggalAkad', 'Tanggal Akad', false], ['nomorAkta', 'Nomor Akta Nikah', true], ['alasan', 'Alasan', false],
-  ['petugas', 'Petugas', false], ['keterangan', 'Keterangan', false], ['jenis', 'Jenis', false]
+  ['petugas', 'Petugas', false], ['keterangan', 'Keterangan', false], ['jenis', 'Jenis', false], ['desa', 'Desa', false]
 ];
 function dupColumns_(sheet) {
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(v => normalizeHeader_(v));

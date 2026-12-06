@@ -1032,33 +1032,41 @@ const RPT_RENDER = {
     return rChrome(m, {lines: ['JUMLAH TANAH WAKAF MENURUT BIDANG, LUAS DAN STATUSNYA', rKuaLine(m), m.periode], code: 'Model F7'}, '<table>' + head + '<tbody>' + rows + tot + '</tbody></table>', rSignR(m));
   },
   ntcr(d, m) {
-    const ln = (a, n, c) => '<div class="ln ' + (c || '') + '"><span class="a">' + rEsc(a) + '</span><span class="e">=</span><span class="n">' + (n ? n : '-') + '</span></div>';
-    const sum = (n) => '<div class="ln s"><span class="a" style="text-align:right">Jumlah</span><span class="e">=</span><span class="n">' + (n ? n : '-') + '</span></div>';
+    // Tata letak mengikuti contoh Rincian NTCR: dua kolom, satu halaman F4.
+    const v = n => n ? n : '-';
+    const r = (t, n, c) => '<div class="r ' + (c || '') + '"><span class="l">' + rEsc(t) + '</span><span class="e">=</span><span class="n">' + v(n) + '</span></div>';
+    const j = n => '<div class="r j"><span class="l">Jumlah</span><span class="e">=</span><span class="n">' + v(n) + '</span></div>';
     const h = t => '<div class="h">' + rEsc(t) + '</div>';
-    const hv = (t, n) => '<div class="h ln b"><span class="a">' + rEsc(t) + '</span><span class="e">=</span><span class="n">' + (n ? n : '-') + '</span></div>';
-    const lh = t => '<div class="ln"><span class="a">' + rEsc(t) + '</span></div>';
+    const hv = (t, n) => '<div class="r hb"><span class="l">' + rEsc(t) + '</span><span class="e">=</span><span class="n">' + v(n) + '</span></div>';
     const sm = a => a.reduce((x, y) => x + y, 0);
     const mono = d.mono, mk = sm([mono.jp, mono.dp, mono.jj, mono.dj]);
-    const left = h('I. NIKAH SELURUHNYA') + ln('a. Wali Nasab', d.nasab, 'i') + ln('b. Wali Hakim', d.hakim, 'i') + sum(d.nasab + d.hakim) +
-      '<div style="height:8px"></div>' + lh('c. Poligami') + ln('2 Istri', d.poligami[0], 'i') + ln('3 Istri', d.poligami[1], 'i') + ln('4 Istri', d.poligami[2], 'i') + sum(sm(d.poligami)) +
-      h('UMUR SUAMI') + ['Kurang dari 19 tahun', '19 - 21 tahun', '22 - 30 tahun', '31 tahun ke atas'].map((t, i) => ln(t, d.umurS[i])).join('') + sum(sm(d.umurS)) +
-      h('UMUR ISTRI') + ['Kurang dari 19 tahun', '19 - 21 tahun', '22 - 30 tahun', '31 tahun ke atas'].map((t, i) => ln(t, d.umurI[i])).join('') + sum(sm(d.umurI)) +
-      h('ISTRI YANG DIMADU') + ln('Perawan', d.dimadu.perawan) + ln('Janda', d.dimadu.janda) + sum(d.dimadu.perawan + d.dimadu.janda) +
-      hv('PERAWAN YANG NIKAH', d.perawan) +
-      h('JANDA YANG NIKAH') + ln('a. Karena Perceraian', d.janda.cerai) + ln('b. Karena Wafat', d.janda.wafat) + sum(d.janda.cerai + d.janda.wafat) +
-      h('II. TALAK SELURUHNYA') + ln('a. Talak ke I', d.talak[0]) + ln('b. Talak ke II', d.talak[1]) + ln('c. Talak ke III', d.talak[2]) + sum(sm(d.talak));
+    const umur = ['Kurang dari 19 tahun', '19 - 21 tahun', '22 - 30 tahun', '31 tahun ke atas'];
+    const left = h('I. NIKAH SELURUHNYA') + r('a. Wali Nasab', d.nasab, 'i') + r('b. Wali Hakim', d.hakim, 'i') + j(d.nasab + d.hakim) +
+      '<div class="pl">c. Poligami</div>' + r('2 Istri', d.poligami[0], 'i') + r('3 Istri', d.poligami[1], 'i') + r('4 Istri', d.poligami[2], 'i') + j(sm(d.poligami)) +
+      h('UMUR SUAMI') + umur.map((t, i) => r(t, d.umurS[i])).join('') + j(sm(d.umurS)) +
+      h('UMUR ISTRI') + umur.map((t, i) => r(t, d.umurI[i])).join('') + j(sm(d.umurI)) +
+      h('ISTRI YANG DIMADU') + r('Perawan', d.dimadu.perawan) + r('Janda', d.dimadu.janda) + j(d.dimadu.perawan + d.dimadu.janda) +
+      '<div class="gap"></div>' + hv('PERAWAN YANG NIKAH', d.perawan) +
+      h('JANDA YANG NIKAH') + r('a. Karena Perceraian', d.janda.cerai, 'i') + r('b. Karena Wafat', d.janda.wafat, 'i') + j(d.janda.cerai + d.janda.wafat);
     const sebab = ['a. Tinggalkan Wajib', 'b. Ekonomi', 'c. Biologis', 'd. Dimadu', 'e. Krisis Moril', 'f. Politis', 'g. Lain-lain'];
     const macam = ["a. Qobla Dukhul", "b. Ba'da Dukhul", "c. Roj'i", "d. Ba'in Sughro", "e. Ba'in Kubro"];
     const hk = ['a. Wali Nasab Tidak Ada', 'b. Wali Mafqud', 'c. Wali Adhal', 'd. Wali Tidak Bisa Dihadirkan', 'e. Wali Dalam Keadaan Ikhrom', 'f. Lain-lain'];
-    const right = h('SEBAB TALAK') + sebab.map((t, i) => ln(t, d.sebab[i], 'i')).join('') + sum(sm(d.sebab)) +
-      h('MACAM TALAK') + macam.map((t, i) => ln(t, d.macam[i], 'i')).join('') +
-      hv('III. CERAI SELURUHNYA', d.cerai) +
-      h('IV. RUJUK SELURUHNYA') + ln('Ke I', d.rujuk[0]) + ln('Ke II', d.rujuk[1]) +
-      h('V. PERKAWINAN MONOGAMI') + ln('a. Jejaka - Perawan', mono.jp, 'i') + ln('b. Duda - Perawan', mono.dp, 'i') + ln('c. Jejaka - Janda', mono.jj, 'i') + ln('d. Duda - Janda', mono.dj, 'i') + sum(mk) +
-      h('VI. WALI HAKIM KARENA') + hk.map((t, i) => ln(t, d.hakimKarena[i], 'i')).join('') + sum(sm(d.hakimKarena)) +
-      h('VII. MISKIN') + ['a. Nikah', 'b. Talak', 'c. Cerai', 'd. Rujuk'].map((t, i) => ln(t, d.miskin[i], 'i')).join('') + sum(sm(d.miskin)) +
-      hv('VIII. JUMLAH BEDOLAN', d.bedolan);
-    return rChrome(m, {lines: ['LAPORAN PERINCIAN NTCR', m.periode], range: false}, '<div class="nt"><div>' + left + '</div><div>' + right + '</div></div>', '<div class="nt-sign">' + rSignR(m) + '</div>');
+    const right = h('II. TALAK SELURUHNYA') + r('a. Talak ke I', d.talak[0]) + r('b. Talak ke II', d.talak[1]) + r('c. Talak ke III', d.talak[2]) + j(sm(d.talak)) +
+      h('SEBAB TALAK') + sebab.map((t, i) => r(t, d.sebab[i], 'i')).join('') + j(sm(d.sebab)) +
+      h('MACAM TALAK') + macam.map((t, i) => r(t, d.macam[i], 'i')).join('') +
+      '<div class="gap"></div>' + hv('CERAI SELURUHNYA', d.cerai).replace('class="r hb"', 'class="r hb i2"') +
+      h('IV. RUJUK SELURUHNYA') + r('Ke I', d.rujuk[0]) + r('Ke II', d.rujuk[1]) +
+      h('V. PERKAWINAN MONOGAMI') + r('a. Jejaka - Perawan', mono.jp, 'i') + r('b. Duda - Perawan', mono.dp, 'i') + r('c. Jejaka - Janda', mono.jj, 'i') + r('d. Duda - Janda', mono.dj, 'i') + j(mk) +
+      h('VI. WALI HAKIM KARENA') + hk.map((t, i) => r(t, d.hakimKarena[i], 'i')).join('') + j(sm(d.hakimKarena)) +
+      h('VII. MISKIN') + ['a. Nikah', 'b. Talak', 'c. Cerai', 'd. Rujuk'].map((t, i) => r(t, d.miskin[i], 'i')).join('') + j(sm(d.miskin)) +
+      '<div class="gap"></div>' + hv('VIII. JUMLAH BEDOLAN', d.bedolan) +
+      '<div class="ttd"><div>' + rEsc(m.tempat) + ', ' + rEsc(m.tertanggal) + '</div><div>Kepala,</div><div class="sp"></div><div>' + rEsc(m.kepala) + '</div><div>NIP. ' + rEsc(m.nip) + '</div></div>';
+    const css = '<style>.nx{font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.35;color:#000}.nx .t{text-align:center;font-weight:700;font-size:12px;line-height:1.35;margin-bottom:26px}' +
+      '.nx .cols{display:flex;gap:44px;align-items:flex-start}.nx .cols>div{flex:1;min-width:0}.nx .h{font-weight:700;margin-top:12px;margin-bottom:1px}.nx .pl{margin-top:8px}.nx .gap{height:6px}' +
+      '.nx .r{display:flex;align-items:baseline}.nx .r .l{flex:1}.nx .r .e{width:46px;text-align:center}.nx .r .n{width:44px;text-align:right}' +
+      '.nx .r.i .l{padding-left:20px}.nx .r.i2 .l{padding-left:12px}.nx .r.j .l{text-align:right;padding-right:6px}.nx .r.j .n{border-top:1px solid #000}.nx .r.hb{font-weight:700}' +
+      '.nx .ttd{margin:34px 0 0 40px;line-height:1.4}.nx .ttd .sp{height:48px}</style>';
+    return css + '<div class="nx"><div class="t">LAPORAN PERINCIAN NTCR<br>' + rEsc(m.periode) + '</div><div class="cols"><div>' + left + '</div><div>' + right + '</div></div></div>';
   },
   pencatatan(d, m) {
     const head = '<thead><tr><th rowspan="2">NO.</th><th colspan="2">SUAMI</th><th colspan="2">ISTRI</th><th rowspan="2">NO / TANGGAL AKTA NIKAH</th><th rowspan="2">NO / TANGGAL AKTA CERAI</th><th rowspan="2">NO / TANGGAL PENCATATAN RUJUK</th><th rowspan="2">ALAMAT</th></tr><tr><th>NAMA</th><th>NIK</th><th>NAMA</th><th>NIK</th></tr>' + rNumRow(9) + '</thead>';
@@ -1378,51 +1386,23 @@ function dokCeraiHtml(it, meta) {
 
 // Surat Tugas penghulu (pengganti unduhan SIMKAH): kop, Menimbang/Dasar, data tugas, dan tanda tangan Kepala KUA.
 function dokStHtml(it, meta) {
-  const S = DOK.st || {};
-  const kab = meta.kabupaten, kec = meta.kecamatan;
-  const tgl = it.tglAkad;
-  const hariCap = dokCap(it.hariAkad);
-  const nama = it.suami + ' / ' + it.istri;
-  const kep = (a, b) => '<tr><td style="width:150px">' + a + '</td><td style="width:10px">:</td><td>' + b + '</td></tr>';
-  const tempat = it.tempat && /^KUA/i.test(it.tempat) ? 'KUA KECAMATAN ' + kec : it.tempat;
-  return '<div class="st"><div class="kop">' + (S.logo ? '<img src="' + S.logo + '" alt="">' : '<div style="width:84px"></div>') +
-    '<div class="kt"><div class="k1">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div><div class="k2">KANTOR KEMENTERIAN AGAMA KAB. ' + rEsc(kab) + '</div>' +
-    '<div class="k2">KANTOR URUSAN AGAMA KECAMATAN ' + rEsc(kec) + '</div><div class="k4">Alamat : ' + rEsc(meta.alamat || '') + '</div></div></div>' +
-    '<div class="jd"><b>SURAT TUGAS</b><br>Nomor : ' + rEsc(S.nomor === undefined ? '${nomor_naskah}' : S.nomor) + '</div>' +
-    '<table class="tb"><tr><td style="width:100px">Menimbang</td><td style="width:14px">:</td><td style="width:22px">a.</td><td class="j">Bahwa untuk melakukan pengawasan dan pencatatan nikah rujuk di wilayah Kantor Urusan Agama kecamatan, perlu menugaskan Penghulu.</td></tr>' +
-    '<tr><td></td><td></td><td>b.</td><td class="j">Bahwa nama yang tersebut di bawah ini memenuhi syarat untuk melaksanakan tugas sebagaimana dimaksud.</td></tr>' +
-    '<tr><td style="padding-top:8px">Dasar</td><td style="padding-top:8px">:</td><td style="padding-top:8px">1.</td><td class="j" style="padding-top:8px">Peraturan Menteri Agama Nomor 16 Tahun 2021 tentang Petunjuk Teknis Jabatan Fungsional Penghulu.</td></tr>' +
-    '<tr><td></td><td></td><td>2.</td><td class="j">Surat permohonan pelayanan nikah calon pengantin an. ' + rEsc(nama) + ', menikah pada hari ' + rEsc(hariCap) + ' tanggal ' + rEsc(tgl) + '.</td></tr></table>' +
-    '<div class="mt">Memberi Tugas</div><div>Kepada :</div>' +
-    '<table class="tb">' + kep('Nama', rEsc(it.petugas || '-')) + kep('NIP', rEsc(it.nip || '-')) + kep('Pangkat/Gol', rEsc(it.pangkat || '-')) + kep('Jabatan', rEsc(S.jabatan || 'Penghulu Ahli Madya')) + '</table>' +
-    '<div style="margin:10px 0 4px">untuk melaksanakan tugas pelayanan nikah/rujuk terhadap :</div>' +
-    '<table class="tb">' + kep('Nama calon suami/istri', rEsc(nama)) + kep('Nama wali nikah', rEsc(it.wali || '-')) + kep('Tanggal pernikahan', rEsc(tgl)) + kep('Waktu pernikahan', 'Pukul ' + rEsc(String(it.waktu || '-').replace('.', ':'))) + kep('Lokasi Akad Nikah', rEsc(tempat)) + '</table>' +
-    '<div class="sg">' + rEsc(kec) + ', ' + rEsc(tgl) + '<br>Kepala<div class="ph">' + rEsc(S.ttd === undefined ? '${ttd_pengirim}' : S.ttd) + '</div>' + rEsc(meta.kepala) + '</div></div>';
-}
-function dokStWord(items) {
-  if (!items.length) { showToast('Tidak ada surat yang dipilih.', 'error'); return; }
-  const body = items.map(it => '<div style="page-break-after:always">' + dokStHtml(it, DOK.data.meta) + '</div>').join('');
-  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:21cm 29.7cm;margin:1.5cm}' + DOK_ST_CSS + '.st{width:auto!important;min-height:0!important}</style></head><body>' + body + '</body></html>';
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + html], {type: 'application/msword'}));
-  a.download = 'Surat-Tugas-' + (dokPeriod() ? dokPeriod().start : 'KANAKA') + '.doc';
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return '<div class="st" style="min-height:0"><p style="text-align:center;margin:60px 20px"><b>' + rEsc(it.suami + ' / ' + it.istri) + '</b><br>Tanggal akad ' + rEsc(it.tglAkad) + '<br>No Pendaftaran: ' + rEsc(it.noDaftar || '(kosong di MASTER DATA)') +
+    '<br><br>Surat tugas diunduh langsung dari SIMKAH, lalu semua yang dicentang digabung menjadi 1 file PDF dan diberi ${ttd_pengirim}.</p></div>';
 }
 function dokStLoadSetting(cb) {
-  google.script.run.withSuccessHandler(r => { DOK.st = r || {}; document.getElementById('stJabatan').value = DOK.st.jabatan || ''; document.getElementById('stNomor').value = DOK.st.nomor || ''; document.getElementById('stTtd').value = DOK.st.ttd || ''; document.getElementById('stSimkah').value = DOK.st.simkahUrl || ''; if (cb) cb(); }).getSuratTugasSetting();
+  google.script.run.withSuccessHandler(r => { DOK.st = r || {}; document.getElementById('stSimkah').value = DOK.st.simkahUrl || ''; if (cb) cb(); }).getSuratTugasSetting();
 }
 function dokStBind() {
   const sv = document.getElementById('stSave'); if (!sv) return;
   sv.addEventListener('click', () => {
     const su = document.getElementById('stSimkah').value.trim(); const m = su.match(/^(.*no_daftar=)/);
-    const d = {simkahUrl: m ? m[1] : su, jabatan: document.getElementById('stJabatan').value, nomor: document.getElementById('stNomor').value, ttd: document.getElementById('stTtd').value};
-    const f = document.getElementById('stLogo').files[0];
+    const d = {simkahUrl: m ? m[1] : su};
+    const f = null;
     const send = () => google.script.run.withSuccessHandler(r => { DOK.st = r.setting; showToast('Pengaturan surat tersimpan.', 'success'); dokRenderPreview(); })
       .withFailureHandler(e => showToast(e.message || 'Gagal menyimpan.', 'error')).saveSuratTugasSetting(d);
     if (!f) { send(); return; }
     const rd = new FileReader(); rd.onload = () => { d.logo = rd.result; send(); }; rd.readAsDataURL(f);
   });
-  document.getElementById('dokWord').addEventListener('click', () => dokStWord(dokItems().filter(i => DOK.sel.has(i.key))));
   const br = window.__kanakaBridge, desk = !!(br && br.simkahDownload);
   document.getElementById('stOpenSimkah').classList.toggle('hidden', !desk);
   if (desk) {
@@ -1433,11 +1413,11 @@ function dokStBind() {
       const S = DOK.st || {};
       showBusy('Mengunduh surat tugas dari SIMKAH...');
       try {
-        const r = await br.simkahDownload(items.map(i => ({noDaftar: i.noDaftar, label: i.label, tgl: i.tglAkad})), {base: S.simkahUrl, text: S.ttd === undefined ? '${ttd_pengirim}' : S.ttd});
+        const r = await br.simkahDownload(items.map(i => ({noDaftar: i.noDaftar, label: i.label, tgl: i.tglAkad})), {base: S.simkahUrl, text: '${ttd_pengirim}', name: 'Surat Tugas Penghulu ' + (dokPeriod() ? dokPeriod().start + ' s.d. ' + dokPeriod().end : '')});
         hideBusy();
         if (!r.ok) { showToast(r.e, 'error'); return; }
         const gagal = r.results.filter(x => !x.ok), ok = r.results.length - gagal.length;
-        showToast(ok + ' surat tugas tersimpan di folder pilihan Anda.' + (gagal.length ? ' Gagal ' + gagal.length + ': ' + gagal.slice(0, 3).map(x => x.label + ' (' + x.e + ')').join('; ') : ''), gagal.length ? 'error' : 'success');
+        showToast(ok + ' surat tugas digabung menjadi 1 file PDF di folder pilihan Anda.' + (gagal.length ? ' Gagal ' + gagal.length + ': ' + gagal.slice(0, 3).map(x => x.label + ' (' + x.e + ')').join('; ') : ''), gagal.length ? 'error' : 'success');
       } catch (e) { hideBusy(); showToast('Gagal: ' + (e && e.message || e), 'error'); }
     });
   }
@@ -1466,7 +1446,6 @@ function dokSetMode(mode) {
   if (rekap) { if (window.rptAutoRun) window.rptAutoRun(); return; }
   document.getElementById('dokNomor').classList.toggle('hidden', mode !== 'cerai');
   document.getElementById('dokStOpts').classList.toggle('hidden', mode !== 'st');
-  document.getElementById('dokWord').classList.toggle('hidden', mode !== 'st');
   document.getElementById('dokSimkah').classList.toggle('hidden', mode !== 'st' || !(window.__kanakaBridge && window.__kanakaBridge.simkahDownload));
   if (mode === 'st') dokStLoadSetting();
   document.getElementById('dokTitle').textContent = mode === 'cerai' ? 'Buku Pendaftaran Cerai Talak & Gugat (Model T / Model C)' : mode === 'st' ? 'Surat Tugas Penghulu' : 'Berita Acara Pemeriksaan Nikah (Model N8)';
@@ -1654,7 +1633,7 @@ function bindDuplikat() {
 }
 function dupStartEdit_(rec) {
   const form = document.getElementById('duplikatForm'); DUP.edit = rec.row;
-  ['jenis','nomorDuplikat','tanggalPermohonan','namaSuami','nikSuami','namaIstri','nikIstri','tanggalAkad','nomorAkta','petugas','alasan','keterangan'].forEach(k => { const el = form.elements.namedItem(k); if (el) el.value = rec[k] || ''; });
+  ['jenis','desa','nomorDuplikat','tanggalPermohonan','namaSuami','nikSuami','namaIstri','nikIstri','tanggalAkad','nomorAkta','petugas','alasan','keterangan'].forEach(k => { const el = form.elements.namedItem(k); if (el) el.value = rec[k] || ''; });
   document.getElementById('dupSubmit').textContent = 'Simpan Perubahan';
   document.getElementById('dupCancelEdit').classList.remove('hidden');
   form.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -1666,7 +1645,14 @@ function dupEndEdit_(fromReset) {
   document.getElementById('dupCancelEdit').classList.add('hidden');
   if (!fromReset) { try { document.getElementById('duplikatForm').reset(); } catch (e) {} }
 }
+function loadDuplikatDesa() {
+  google.script.run.withSuccessHandler(list => {
+    const el = document.getElementById('dupDesa'); if (!el) return; const cur = el.value;
+    el.innerHTML = '<option value="">— pilih desa —</option>' + (list || []).map(d => '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>').join(''); el.value = cur;
+  }).getDuplikatDesaList();
+}
 function loadDuplikatList() {
+  loadDuplikatDesa();
   google.script.run.withSuccessHandler(rows => { DUP.rows = rows || []; renderDuplikatList(); })
     .withFailureHandler(e => { document.getElementById('dupRows').innerHTML = '<tr><td colspan="7">Gagal memuat: ' + escapeHtml(e.message || e) + '</td></tr>'; }).getDuplikatRecords();
 }

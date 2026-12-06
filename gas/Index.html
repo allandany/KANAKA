@@ -161,17 +161,13 @@
             <div id="dokWarn"></div>
             <div id="dokStOpts" class="dok-stopts hidden">
               <div class="form-grid">
-                <label>Logo Kemenag (sekali saja)<input type="file" id="stLogo" accept="image/png,image/jpeg"></label>
-                <label>Jabatan penghulu<input id="stJabatan" placeholder="Penghulu Ahli Madya"></label>
-                <label>Teks nomor surat<input id="stNomor" placeholder="${nomor_naskah}"></label>
-                <label>Teks tanda tangan elektronik<input id="stTtd" placeholder="${ttd_pengirim}"></label>
                 <label class="stfull">Tautan unduh SIMKAH (tempel satu tautan surat tugas, nomornya diganti otomatis)<input id="stSimkah" placeholder="https://simkah4.kemenag.go.id/...?no_daftar=ND..."></label>
               </div>
               <div class="form-actions"><button type="button" class="secondary-button" id="stSave">Simpan pengaturan surat</button><button type="button" class="secondary-button hidden" id="stOpenSimkah">Buka SIMKAH (login)</button></div>
             </div>
             <div class="dok-tools"><input type="search" id="dokSearch" placeholder="Cari nama atau nomor perkara..."><span class="dok-tools-r"><button type="button" class="text-button hidden" id="dokNomor">⚙ Atur nomor awal</button><span id="dokCount" class="dok-count"></span><button type="button" class="text-button" id="dokAll">Pilih semua</button><button type="button" class="text-button" id="dokNone">Kosongkan</button></span></div>
             <div class="dok-split"><div id="dokList" class="dok-list"></div><div id="dokPreview" class="dok-preview"></div></div>
-            <div class="form-actions dok-actions"><button type="button" class="primary-button hidden" id="dokSimkah">Unduh dari SIMKAH + ${ttd_pengirim}</button><button type="button" class="secondary-button hidden" id="dokWord">Unduh Word (.doc)</button><button type="button" class="secondary-button" id="dokPrintView">Cetak yang sedang dilihat</button><button type="button" class="secondary-button" id="dokPrintAll">Cetak semua</button><button type="button" class="primary-button" id="dokPrintSel">Cetak yang dicentang</button></div>
+            <div class="form-actions dok-actions"><button type="button" class="primary-button hidden" id="dokSimkah">Unduh dari SIMKAH menjadi 1 PDF</button><button type="button" class="secondary-button" id="dokPrintView">Cetak yang sedang dilihat</button><button type="button" class="secondary-button" id="dokPrintAll">Cetak semua</button><button type="button" class="primary-button" id="dokPrintSel">Cetak yang dicentang</button></div>
           </section>
           <section id="reportPreviewPanel" class="panel report-preview-panel hidden"><div class="panel-heading"><div><h2 id="reportPreviewTitle">Pratinjau Laporan</h2><p id="reportPreviewMeta"></p></div><button type="button" class="primary-button" id="printReport">Cetak / Simpan PDF</button></div><div id="reportPreviewTable" class="table-wrap"></div></section>
         </section>
@@ -356,6 +352,7 @@
               <label>NIK Istri <input name="nikIstri" inputmode="numeric" maxlength="16"></label>
               <label>Tanggal Akad <input type="date" name="tanggalAkad"></label>
               <label>Nomor Akta Nikah <input name="nomorAkta"></label>
+              <label>Desa pembuat duplikat <select name="desa" id="dupDesa"><option value="">— pilih desa —</option></select></label>
               <label>Petugas <input name="petugas"></label>
             </div>
             <label>Alasan Permohonan / Penyebab Rusak <textarea name="alasan" rows="2"></textarea></label>

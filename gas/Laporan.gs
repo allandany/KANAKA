@@ -181,7 +181,7 @@ function rptReadDuplikat_(ctx) {
   const dv = sh.getDataRange().getValues();
   const dh = dv[0].map(normalizeHeader_);
   const ix = n => dh.indexOf(normalizeHeader_(n));
-  const iT = ix('Tanggal Permohonan'), iW = ix('Waktu Input'), iJ = ix('Jenis'), iA = ix('Nomor Akta Nikah'), iS = ix('Nama Suami'), iI = ix('Nama Istri'), iN = ix('Nomor Duplikat');
+  const iDs = ix('Desa'), iT = ix('Tanggal Permohonan'), iW = ix('Waktu Input'), iJ = ix('Jenis'), iA = ix('Nomor Akta Nikah'), iS = ix('Nama Suami'), iI = ix('Nama Istri'), iN = ix('Nomor Duplikat');
   const byAkta = {}, byNama = {};
   const ms = ctx.ss.getSheetByName('MASTER DATA');
   if (ms && ms.getLastRow() > 1) {
@@ -201,8 +201,8 @@ function rptReadDuplikat_(ctx) {
     if (iJ >= 0 && /rusak/i.test(String(r[iJ]))) return;
     const tgl = rptDay_((iT >= 0 ? parseKanakaDate_(r[iT]) : null) || (iW >= 0 ? parseKanakaDate_(r[iW]) : null));
     if (!tgl || tgl < ctx.start || tgl > ctx.end) return;
-    let desa = (iA >= 0 && byAkta[rptKey_(r[iA])]) || (iS >= 0 && iI >= 0 && byNama[rptKey_(r[iS]) + '|' + rptKey_(r[iI])]) || '';
-    if (!desa) ctx.warnings.push('Duplikat ' + (iN >= 0 ? r[iN] : '') + ' (' + (iS >= 0 ? r[iS] : '') + '): desa tidak ditemukan di MASTER DATA, dihitung pada ' + ctx.desaList[0] + '.');
+    let desa = (iDs >= 0 && rptDesaKey_(r[iDs], ctx.desaList)) || (iA >= 0 && byAkta[rptKey_(r[iA])]) || (iS >= 0 && iI >= 0 && byNama[rptKey_(r[iS]) + '|' + rptKey_(r[iI])]) || '';
+    if (!desa) ctx.warnings.push('Duplikat ' + (iN >= 0 ? r[iN] : '') + ' (' + (iS >= 0 ? r[iS] : '') + '): desa belum dipilih di Input Duplikat, dihitung pada ' + ctx.desaList[0] + '.');
     out.push({desa: desa || ctx.desaList[0], tgl: tgl});
   });
   return out;
@@ -496,9 +496,9 @@ const RPT_UMUR_MIN = 19;
 /** Bank penerima dari kolom NAMA BANK (nama singkat atau lengkap). Kosong = default dengan peringatan. */
 function rptBank_(t, ctx, setorRaw) {
   t = String(t || '').toUpperCase();
-  if (/MANDIRI/.test(t)) return 'MANDIRI';
-  if (/\bBNI\b|NEGARA\s+INDONESIA/.test(t)) return 'BNI';
-  if (/\bBRI\b|RAKYAT\s+INDONESIA/.test(t)) return 'BRI';
+  if (/MANDIRI|\b008\b/.test(t)) return 'MANDIRI';
+  if (/\bBNI\b|NEGARA\s+INDONESIA|\b009\b|BNI46/.test(t)) return 'BNI';
+  if (/\bBRI\b|RAKYAT\s+INDONESIA|\b002\b|BRIVA/.test(t)) return 'BRI';
   if (t.trim()) { ctx.bankLain = ctx.bankLain || {}; ctx.bankLain[t.trim()] = (ctx.bankLain[t.trim()] || 0) + 1; return 'LAIN'; }
   if (setorRaw) ctx.bankKosong = (ctx.bankKosong || 0) + 1;   // sudah setor tetapi banknya tidak tercatat
   return RPT_BANK_DEFAULT;
@@ -538,6 +538,8 @@ function rptPendaftaranBd_(ctx) {
   const values = sh.getDataRange().getValues();
   const h = values[0].map(normalizeHeader_); const ix = n => h.indexOf(normalizeHeader_(n));
   const cT = ix('Tanggal dan Jam Setor'), cA = ix('Alamat Akad Nikah'), cDi = ix('Nikah Di'), cN = ix('No NTPN'), cB = ix('No Billing'), cNom = ix('Nominal Setor');
+  const cBank = h.findIndex(x => /BANK/.test(String(x).toUpperCase()));
+  if (cBank < 0) ctx.warnings.push('Pendaftaran Nikah Luar Kantor: kolom bank tidak ada di LAPORAN SIMPONI, semua dihitung ' + RPT_BANK_DEFAULT + '.');
   if (cT < 0) throw new Error('Kolom "Tanggal dan Jam Setor" tidak ada di LAPORAN SIMPONI.');
   if (cA < 0) throw new Error('Kolom "Alamat Akad Nikah" tidak ada di LAPORAN SIMPONI.');
   let unresolved = 0, total = 0, outside = 0; const seen = {}; const bad = [];
@@ -554,7 +556,8 @@ function rptPendaftaranBd_(ctx) {
     const row = k ? d.map[k] : null;
     if (!row) { unresolved++; bad.push(String(r[cA] || '(alamat kosong)')); return; }
     row.v[0]++; row.v[1]++;      // sudah setor (ada di SIMPONI) = setor ke bank
-    row.v[ctx.meta.bank === 'MANDIRI' ? 4 : ctx.meta.bank === 'BNI' ? 6 : ctx.meta.bank === 'LAIN' ? 7 : 5]++;
+    const bk = cBank >= 0 ? rptBank_(r[cBank], ctx, true) : RPT_BANK_DEFAULT;
+    row.v[bk === 'MANDIRI' ? 4 : bk === 'BNI' ? 6 : bk === 'LAIN' ? 7 : 5]++;
     row.v[8]++;
   });
   if (unresolved) ctx.warnings.push('Pendaftaran Nikah Luar Kantor: ' + unresolved + ' dari ' + total + ' baris SIMPONI tidak terbaca desanya (tidak masuk rekap): ' + bad.slice(0, 3).join(' | ') + (bad.length > 3 ? ' ...' : '') + '. Pastikan nama desa ada di Data KUA.');
